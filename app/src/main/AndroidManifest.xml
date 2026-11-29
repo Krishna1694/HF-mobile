@@ -33,6 +33,8 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:taskAffinity=""
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
             android:theme="@style/Theme.App.TransparentOverlay">
 
             <intent-filter>
