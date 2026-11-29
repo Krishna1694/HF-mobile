@@ -22,9 +22,9 @@ class OverlayActivity : Activity() {
             speechManager = SpeechManager(this)
 
             speechManager.initialize()
-                speechManager.speak("Permissions are required boss.") {
-                    closeOverlay()
-                }
+            speechManager.speak("Permissions are required boss.") {
+                closeOverlay()
+            }
             return
         }
 
