@@ -201,6 +201,10 @@ class SpeechManager(
             AudioManager.MODE_NORMAL
     }
 
+    fun setSpeechErrorCallback(callback: (Int) -> Unit) {
+        speechErrorCallback = callback
+    }
+
     fun shutdown() {
 
         if (isListening) {

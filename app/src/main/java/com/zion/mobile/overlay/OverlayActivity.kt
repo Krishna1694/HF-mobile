@@ -22,7 +22,7 @@ class OverlayActivity : Activity() {
             speechManager = SpeechManager(this)
 
             speechManager.initialize()
-                speechManager.speak("Permissions are required.") {
+                speechManager.speak("Permissions are required boss.") {
                     closeOverlay()
                 }
             return
@@ -30,6 +30,12 @@ class OverlayActivity : Activity() {
 
         speechManager = SpeechManager(this)
         speechManager.initialize()
+
+        speechManager.setSpeechErrorCallback {
+            speechManager.speak("No input boss.") {
+                    closeOverlay()
+                }
+        }
 
         commandEngine = OverlayCommandEngine(this, speechManager){
             finish()
