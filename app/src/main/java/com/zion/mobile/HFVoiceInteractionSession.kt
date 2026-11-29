@@ -1,26 +1,40 @@
 package com.zion.mobile
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
-import android.graphics.Color
-import android.widget.TextView
 import android.widget.LinearLayout
-import com.zion.mobile.core.SpeechManager
+import android.widget.TextView
 import android.service.voice.VoiceInteractionSession
 
-class HFVoiceInteractionSession(context: android.content.Context) :
-    VoiceInteractionSession(context) {
+import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.overlay.OverlayCommandEngine
+
+class HFVoiceInteractionSession(
+    context: android.content.Context
+) : VoiceInteractionSession(context) {
 
     private lateinit var statusText: TextView
     private lateinit var speechText: TextView
+
     private lateinit var speechManager: SpeechManager
+    private lateinit var commandEngine: OverlayCommandEngine
 
     override fun onCreate() {
         super.onCreate()
 
         speechManager = SpeechManager(context)
         speechManager.initialize()
+
+        commandEngine = OverlayCommandEngine(
+            context,
+            speechManager
+        ) {
+            finish()
+        }
+
+        commandEngine.initialize()
 
         val titleText = TextView(context).apply {
             text = "Zion"
@@ -89,16 +103,27 @@ class HFVoiceInteractionSession(context: android.content.Context) :
             }
         }
 
-        statusText.text = "Listening..."
+        speechManager.setSpeechErrorCallback {
+            speechManager.speak("No input boss.") {
+                finish()
+            }
+        }
 
         speechManager.listen { text ->
+
             speechText.text = "\"$text\""
             statusText.text = "Processing..."
+
+            commandEngine.handle(text)
         }
     }
 
     override fun onDestroy() {
-        speechManager.shutdown()
+
+        if (::speechManager.isInitialized) {
+            speechManager.shutdown()
+        }
+
         super.onDestroy()
     }
 }
