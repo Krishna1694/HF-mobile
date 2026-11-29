@@ -3,7 +3,6 @@ package com.zion.mobile.overlay
 import android.content.Context
 import com.zion.mobile.core.AppData
 import com.zion.mobile.core.ContactData
-import com.zion.mobile.commands.Command
 import com.zion.mobile.core.SpeechManager
 import com.zion.mobile.commands.AppCommands
 import com.zion.mobile.commands.CommandParser
@@ -12,7 +11,8 @@ import com.zion.mobile.commands.ContactCommands
 
 class OverlayCommandEngine(
     private val context: Context,
-    private val speechManager: SpeechManager
+    private val speechManager: SpeechManager,
+    private val onFinished: () -> Unit
 ) {
     
     private val appdata = AppData(context)
@@ -31,12 +31,13 @@ class OverlayCommandEngine(
         appCommands = AppCommands(
             context,
             speechManager,
-            installedApps
+            installedApps,
         )
         contactCommands = ContactCommands(
             context,
             speechManager,
-            contactdata
+            contactdata,
+            onFinished
         )
     }
 
@@ -45,14 +46,14 @@ class OverlayCommandEngine(
 
         when (command.intent) {
             CommandIntent.GREETING ->
-                speechManager.speak("Hello.")
+                speakAndFinish("Hello.")
 
             CommandIntent.GET_NAME ->
-                speechManager.speak("My name is Zion.")
+                speakAndFinish("My name is Zion.")
 
             CommandIntent.REFRESH_APPS -> {
                 installedApps = appdata.loadInstalledApps()
-                speechManager.speak("Apps refreshed.")
+                speakAndFinish("Apps refreshed.")
             }
 
             CommandIntent.OPEN_APP -> {
@@ -64,7 +65,13 @@ class OverlayCommandEngine(
             }
 
             CommandIntent.UNKNOWN ->
-                speechManager.speak("I don't understand that yet.")
+                speakAndFinish("I don't understand that yet.")
+        }
+    }
+
+    private fun speakAndFinish(text: String) {
+        speechManager.speak(text) {
+            onFinished()
         }
     }
 }

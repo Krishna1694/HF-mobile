@@ -1,73 +1,41 @@
 package com.zion.mobile.main
 
-import android.Manifest
 import android.os.Bundle
 import android.app.Activity
-import android.app.role.RoleManager
-import android.content.Intent
 import android.widget.Button
 import android.widget.TextView
 import android.widget.LinearLayout
-import android.content.pm.PackageManager
-import com.zion.mobile.core.ContactData
 import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.PermissionManager
 
 class MainActivity : Activity() {
 
-    private lateinit var speechManager: SpeechManager
     private lateinit var resultText: TextView
-    private lateinit var contactData: ContactData
     
+    private lateinit var speechManager: SpeechManager
     private lateinit var commandEngine: MainCommandEngine
-
-    private fun requestPermissions() {
-        val permissions = mutableListOf<String>()
-
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissions.add(Manifest.permission.RECORD_AUDIO)
-        }
-
-        if (checkSelfPermission(Manifest.permission.READ_CONTACTS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissions.add(Manifest.permission.READ_CONTACTS)
-        }
-
-        if (checkSelfPermission(Manifest.permission.READ_CALL_LOG)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissions.add(Manifest.permission.READ_CALL_LOG)
-        }
-        
-        if (checkSelfPermission(Manifest.permission.CALL_PHONE)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissions.add(Manifest.permission.CALL_PHONE)
-        }
-
-        if (permissions.isNotEmpty()) {
-            requestPermissions(
-                permissions.toTypedArray(),
-                100
-            )
-        } else {
-            contactData.loadContacts()
-        }
-    }
+    private lateinit var permissionManager: PermissionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        permissionManager = PermissionManager(this)
+        if (!permissionManager.hasAllPermissions()) {
+            permissionManager.requestMissingPermissions()
+            return
+        }
+        initializeApp()
+
+    }
+
+    private fun initializeApp() {
+
         speechManager = SpeechManager(this)
         speechManager.initialize()
 
-        contactData = ContactData(this)
-
         commandEngine = MainCommandEngine(this, speechManager)
         commandEngine.initialize()
-        
+
         resultText = TextView(this).apply {
             text = "Tap the button and speak"
             textSize = 24f
@@ -76,7 +44,7 @@ class MainActivity : Activity() {
         val button = Button(this).apply {
             text = "🎤 Speak"
             setOnClickListener {
-                speechManager.listen { text ->
+                speechManager?.listen { text ->
                     commandEngine.handle(text)
                 }
             }
@@ -90,8 +58,6 @@ class MainActivity : Activity() {
         }
 
         setContentView(layout)
-        
-        requestPermissions()
     }
 
     override fun onRequestPermissionsResult(
@@ -99,18 +65,22 @@ class MainActivity : Activity() {
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        super.onRequestPermissionsResult(
+            requestCode,
+            permissions,
+            grantResults
+        )
 
-        if (requestCode == 100 &&
-            checkSelfPermission(Manifest.permission.READ_CONTACTS)
-                == PackageManager.PERMISSION_GRANTED
+        if (requestCode == PermissionManager.REQUEST_CODE &&
+            permissionManager.hasAllPermissions()
         ) {
-            contactData.loadContacts()
+            initializeApp()
         }
     }
 
+
     override fun onDestroy() {
-        speechManager.shutdown()
-        super.onDestroy()
-    }
+            speechManager?.shutdown()
+            super.onDestroy()
+        }
 }

@@ -12,6 +12,7 @@ class ContactCommands(
     private val context: Context,
     private val speechManager: SpeechManager,
     private val contactData: ContactData,
+    private val onFinished: () -> Unit
 ) {
 
     private val allContacts = contactData.loadContacts()
@@ -67,7 +68,9 @@ class ContactCommands(
         pendingContacts = contacts
 
         if (contacts.isEmpty()) {
-            speechManager.speak("I couldn't find that contact.")
+            speechManager.speak("I couldn't find that contact."){
+                onFinished()
+            }
             return
         }
 
@@ -83,7 +86,7 @@ class ContactCommands(
             if (contact.size == 1) {
                 speechManager.speak("I found $name. Would you like me to call?") {
                     speechManager.listen { text ->
-                        placeCall(text, contact.first())
+                        placeCall(text, contact.first(), 0)
                     }
                 }
                 return
@@ -115,7 +118,9 @@ class ContactCommands(
 
     private fun recentCalls(contacts: List<ContactMatch>) {
         if (contacts.isEmpty()) {
-            speechManager.speak("I couldn't find any recent call for that contact.")
+            speechManager.speak("I couldn't find any recent call for that contact."){
+                onFinished()
+            }
             return
         }
 
@@ -154,13 +159,15 @@ class ContactCommands(
         }
 
         if (latestNumber == null) {
-            speechManager.speak("I couldn't find a recent call for that name.")
+            speechManager.speak("I couldn't find a recent call for that name."){
+                onFinished()
+            }
             return
         }
 
         speechManager.speak("I found $latestName ending with ${speakableDigits(latestNumber!!)}. Would you like me to call?") {
             speechManager.listen { text ->
-                placeCall(text, contacts.first {it.number == latestNumber && it.name == latestName})
+                placeCall(text, contacts.first {it.number == latestNumber && it.name == latestName}, 0)
             }
         }
     }
@@ -198,7 +205,7 @@ class ContactCommands(
             if (contact.size == 1) {
                 speechManager.speak("I found $name. Would you like me to call?") {
                     speechManager.listen { text ->
-                        placeCall(text, contact.first())
+                        placeCall(text, contact.first(), 0)
                     }
                 }
             } else {
@@ -228,7 +235,9 @@ class ContactCommands(
             return
         }
 
-        speechManager.speak("Couldn't find that contact. Please try again.")
+        speechManager.speak("Couldn't find that contact. Please try again."){
+            onFinished()
+        }
     }
 
     fun handleNumberChoice(input: String) {
@@ -237,7 +246,9 @@ class ContactCommands(
         val contact = pendingContacts.values.firstOrNull()
 
         if (contact == null) {
-            speechManager.speak("I couldn't find those numbers.")
+            speechManager.speak("I couldn't find those numbers."){
+                onFinished()
+            }
             return
         }
 
@@ -261,7 +272,7 @@ class ContactCommands(
             val selected = contact[index]
 
             speechManager.speak("Calling the number ending in ${speakableDigits(selected.number)}.") {
-                placeCall("yes", selected)
+                placeCall("yes", selected, 0)
             }
 
             return
@@ -280,23 +291,28 @@ class ContactCommands(
             val selected = matches.first()
 
             speechManager.speak("Calling the number ending in ${speakableDigits(selected.number)}.") {
-                placeCall("yes", selected)
+                placeCall("yes", selected, 0)
             }
 
             return
         }
 
         if (matches.size > 1) {
-            speechManager.speak("Found more than one number matching that. Please try again.")
+            speechManager.speak("Found more than one number matching that. Please try again."){
+                onFinished()
+            }
             return
         }
 
-        speechManager.speak("I couldn't identify that number. Please try again.")
+        speechManager.speak("I couldn't identify that number. Please try again."){
+            onFinished()
+        }
     }
 
     private fun placeCall(
         confirmation: String,
-        contact: ContactMatch
+        contact: ContactMatch,
+        retryCount: Int = 0
     ) {
         val input = normalizeText(confirmation)
 
@@ -316,18 +332,33 @@ class ContactCommands(
                     ) == PackageManager.PERMISSION_GRANTED
                 ) {
                     context.startActivity(intent)
+                    onFinished()
                 } else {
-                    speechManager.speak("I don't have permission to make calls.")
+                    speechManager.speak("I don't have permission to make calls."){
+                        onFinished()
+                    }
                 }
             }
 
             input.contains("no") ||
             input.contains("cancel") -> {
-                speechManager.speak("Okay, call cancelled.")
+                speechManager.speak("Okay, call cancelled."){
+                    onFinished()
+                }
             }
 
             else -> {
-                speechManager.speak("Please say yes or no.")
+                if (retryCount == 0) {
+                    speechManager.speak("Please say yes or no.") {
+                        speechManager.listen { text ->
+                            placeCall(text, contact, 1)
+                        }
+                    }
+                } else {
+                    speechManager.speak("Can't understand, try again.") {
+                        onFinished()
+                    }
+                }
             }
         }
     }

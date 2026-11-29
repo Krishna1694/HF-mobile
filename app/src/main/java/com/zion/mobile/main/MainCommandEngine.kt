@@ -36,7 +36,7 @@ class MainCommandEngine(
             context,
             speechManager,
             contactdata
-        )
+        ){}
     }
 
     fun handle(text: String) {

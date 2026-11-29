@@ -6,19 +6,34 @@ import android.view.Gravity
 import android.graphics.Color
 import android.widget.TextView
 import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.PermissionManager
 
 class OverlayActivity : Activity() {
 
     private lateinit var speechManager: SpeechManager
     private lateinit var commandEngine: OverlayCommandEngine
+    private lateinit var permissionManager: PermissionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        permissionManager = PermissionManager(this)
+        if (!permissionManager.hasAllPermissions()) {
+            speechManager = SpeechManager(this)
+
+            speechManager.initialize()
+                speechManager.speak("Permissions are required.") {
+                    closeOverlay()
+                }
+            return
+        }
+
         speechManager = SpeechManager(this)
         speechManager.initialize()
 
-        commandEngine = OverlayCommandEngine(this, speechManager)
+        commandEngine = OverlayCommandEngine(this, speechManager){
+            finish()
+        }
         commandEngine.initialize()
 
         val text = TextView(this).apply {
@@ -37,4 +52,17 @@ class OverlayActivity : Activity() {
             commandEngine.handle(input)
         }
     }
+
+    private fun closeOverlay() {
+        finish()
+    }
+
+    override fun onDestroy() {
+        if (::speechManager.isInitialized) {
+            speechManager.shutdown()
+        }
+
+        super.onDestroy()
+    }
+
 }
