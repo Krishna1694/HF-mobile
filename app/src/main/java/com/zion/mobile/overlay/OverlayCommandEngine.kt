@@ -49,7 +49,7 @@ class OverlayCommandEngine(
 
         when (command.intent) {
             CommandIntent.GREETING ->
-                speakAndFinish("Hello.")
+                speakAndFinish("Hello boss.")
 
             CommandIntent.GET_NAME ->
                 speakAndFinish("My name is Zion.")
@@ -68,7 +68,7 @@ class OverlayCommandEngine(
             }
 
             CommandIntent.UNKNOWN ->
-                speakAndFinish("I don't understand that yet.")
+                speakAndFinish("I don't understand that yet boss.")
         }
     }
 

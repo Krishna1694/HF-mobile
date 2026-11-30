@@ -11,7 +11,7 @@ class AppCommands(
 
     fun openApp(target: String?) {
         if (target == null) {
-            speech.speak("I couldn't find that app.")
+            speech.speak("I couldn't find that app boss.")
             return
         }
 
@@ -27,6 +27,6 @@ class AppCommands(
             }
         }
 
-        speech.speak("I couldn't find that app.")
+        speech.speak("I couldn't find that app boss.")
     }
 }

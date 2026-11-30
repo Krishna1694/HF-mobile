@@ -47,7 +47,7 @@ class MainCommandEngine(
 
         when (command.intent) {
             CommandIntent.GREETING ->
-                ttsManager.speak("Hello.")
+                ttsManager.speak("Hello boss.")
 
             CommandIntent.GET_NAME ->
                 ttsManager.speak("My name is Zion.")
@@ -66,7 +66,7 @@ class MainCommandEngine(
             }
 
             CommandIntent.UNKNOWN ->
-                ttsManager.speak("I don't understand that yet.")
+                ttsManager.speak("I don't understand that yet boss.")
         }
     }
 }

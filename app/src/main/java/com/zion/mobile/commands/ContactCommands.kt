@@ -28,7 +28,7 @@ class ContactCommands(
             context.checkSelfPermission(android.Manifest.permission.CALL_PHONE)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            ttsManager.speak("I don't have permission to access contacts or make calls, boss.") {
+            ttsManager.speak("I don't have permission to access contacts or make calls boss.") {
                 onFinished()
             }
             return
@@ -82,7 +82,7 @@ class ContactCommands(
         pendingContacts = contacts
 
         if (contacts.isEmpty()) {
-            ttsManager.speak("I couldn't find that contact."){
+            ttsManager.speak("I couldn't find that contact boss."){
                 onFinished()
             }
             return
@@ -112,7 +112,7 @@ class ContactCommands(
                 speakableDigits(it.number)
             }
 
-            ttsManager.speak("There are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
+            ttsManager.speak("Boss there are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
                 sttManager.listen(
                     onResult = { text ->
                         handleNumberChoice(text)
@@ -126,7 +126,7 @@ class ContactCommands(
         if (contacts.size > 1) {
             val names = contacts.keys.joinToString(", ")
 
-            ttsManager.speak("Found multiple contacts: $names. Whom to call?") {
+            ttsManager.speak("Found multiple contacts: $names. Whom to call boss?") {
                 sttManager.listen(
                     onResult = { text ->
                         handleContactChoice(text)
@@ -141,7 +141,7 @@ class ContactCommands(
             context.checkSelfPermission(android.Manifest.permission.READ_CONTACTS)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            ttsManager.speak("I don't have permission to access contacts or recent calls, boss.") {
+            ttsManager.speak("I don't have permission to access contacts or recent calls boss.") {
                 onFinished()
             }
             return
@@ -189,7 +189,7 @@ class ContactCommands(
         }
 
         if (latestNumber == null) {
-            ttsManager.speak("I couldn't find a recent call for that name."){
+            ttsManager.speak("I couldn't find a recent call for that name boss."){
                 onFinished()
             }
             return
@@ -247,7 +247,7 @@ class ContactCommands(
                     speakableDigits(it.number)
                 }
 
-                ttsManager.speak("There are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
+                ttsManager.speak("Boss there are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
                     sttManager.listen(
                         onResult = { text ->
                             handleNumberChoice(text)
@@ -262,7 +262,7 @@ class ContactCommands(
         if (matches.size > 1) {
             val names = matches.keys.joinToString(", ")
 
-            ttsManager.speak("Found multiple contacts: $names. Whom to call?") {
+            ttsManager.speak("Found multiple contacts: $names. Whom to call boss?") {
                 sttManager.listen(
                     onResult = { text ->
                         handleContactChoice(text)
@@ -273,7 +273,7 @@ class ContactCommands(
             return
         }
 
-        ttsManager.speak("Couldn't find that contact. Please try again."){
+        ttsManager.speak("Couldn't find that contact boss. Please try again."){
             onFinished()
         }
     }
@@ -284,7 +284,7 @@ class ContactCommands(
         val contact = pendingContacts.values.firstOrNull()
 
         if (contact == null) {
-            ttsManager.speak("I couldn't find those numbers."){
+            ttsManager.speak("I couldn't find those numbers boss."){
                 onFinished()
             }
             return
@@ -336,13 +336,13 @@ class ContactCommands(
         }
 
         if (matches.size > 1) {
-            ttsManager.speak("Found more than one number matching that. Please try again."){
+            ttsManager.speak("Found more than one number matching that boss. Please try again."){
                 onFinished()
             }
             return
         }
 
-        ttsManager.speak("I couldn't identify that number. Please try again."){
+        ttsManager.speak("I couldn't identify that number boss. Please try again."){
             onFinished()
         }
     }
@@ -372,7 +372,7 @@ class ContactCommands(
                     context.startActivity(intent)
                     onFinished()
                 } else {
-                    ttsManager.speak("I don't have permission to make calls."){
+                    ttsManager.speak("Boss I don't have permission to make calls."){
                         onFinished()
                     }
                 }
@@ -380,7 +380,7 @@ class ContactCommands(
 
             input.contains("no") ||
             input.contains("cancel") -> {
-                ttsManager.speak("Okay, call cancelled."){
+                ttsManager.speak("Okay boss, call cancelled."){
                     onFinished()
                 }
             }
@@ -395,7 +395,7 @@ class ContactCommands(
                         )
                     }
                 } else {
-                    ttsManager.speak("Can't understand, try again.") {
+                    ttsManager.speak("Can't understand boss, try again.") {
                         onFinished()
                     }
                 }
