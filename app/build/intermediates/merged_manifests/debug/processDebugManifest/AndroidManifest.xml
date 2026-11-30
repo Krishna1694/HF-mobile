@@ -68,11 +68,6 @@
                 android:name="android.voice_interaction"
                 android:resource="@xml/voice_interaction_service" />
         </service>
-        <service
-            android:name="com.zion.mobile.HFVoiceInteractionSessionService"
-            android:exported="true"
-            android:permission="android.permission.BIND_VOICE_INTERACTION" >
-        </service>
     </application>
 
 </manifest>

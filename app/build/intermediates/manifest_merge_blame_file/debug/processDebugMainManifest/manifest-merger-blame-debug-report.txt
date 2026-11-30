@@ -36,7 +36,7 @@
 22    </queries>
 23
 24    <application
-24-->/workspaces/HF-mobile/app/src/main/AndroidManifest.xml:15:5-73:19
+24-->/workspaces/HF-mobile/app/src/main/AndroidManifest.xml:15:5-66:19
 25        android:debuggable="true"
 26        android:extractNativeLibs="false"
 27        android:label="Zion"
@@ -122,15 +122,6 @@
 69                android:resource="@xml/voice_interaction_service" />
 69-->/workspaces/HF-mobile/app/src/main/AndroidManifest.xml:63:17-66
 70        </service>
-71        <service
-71-->/workspaces/HF-mobile/app/src/main/AndroidManifest.xml:66:9-71:19
-72            android:name="com.zion.mobile.HFVoiceInteractionSessionService"
-72-->/workspaces/HF-mobile/app/src/main/AndroidManifest.xml:67:13-61
-73            android:exported="true"
-73-->/workspaces/HF-mobile/app/src/main/AndroidManifest.xml:68:13-36
-74            android:permission="android.permission.BIND_VOICE_INTERACTION" >
-74-->/workspaces/HF-mobile/app/src/main/AndroidManifest.xml:69:13-75
-75        </service>
-76    </application>
-77
-78</manifest>
+71    </application>
+72
+73</manifest>
