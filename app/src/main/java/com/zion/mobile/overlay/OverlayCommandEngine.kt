@@ -77,4 +77,17 @@ class OverlayCommandEngine(
             onFinished()
         }
     }
+
+    private fun listenForInput(
+        onResult: (String) -> Unit
+    ) {
+        sttManager.listen(
+            onResult = onResult,
+            onError = {
+                ttsManager.speak("No input boss.") {
+                    onFinished()
+                }
+            }
+        )
+    }
 }

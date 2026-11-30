@@ -58,8 +58,9 @@ class OverlayActivity : Activity() {
                 commandEngine.handle(input)
             },
             onError = {
-                ttsManager.speak("No input boss.")
-                closeOverlay()
+                ttsManager.speak("No input boss."){
+                    closeOverlay()
+                }
             }
         )
     }

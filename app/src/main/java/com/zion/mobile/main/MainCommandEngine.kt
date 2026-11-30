@@ -69,4 +69,15 @@ class MainCommandEngine(
                 ttsManager.speak("I don't understand that yet boss.")
         }
     }
+
+    private fun listenForInput(
+        onResult: (String) -> Unit
+    ) {
+        sttManager.listen(
+            onResult = onResult,
+            onError = {
+                ttsManager.speak("No input boss.")
+            }
+        )
+    }
 }

@@ -99,11 +99,9 @@ class ContactCommands(
 
             if (contact.size == 1) {
                 ttsManager.speak("I found $name. Would you like me to call?") {
-                    sttManager.listen(
-                        onResult = { text ->
-                            placeCall(text, contact.first(), 0)
-                        }
-                    )
+                    listenForInput{ text ->
+                        placeCall(text, contact.first(), 0)
+                    }
                 }
                 return
             }
@@ -113,11 +111,9 @@ class ContactCommands(
             }
 
             ttsManager.speak("Boss there are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
-                sttManager.listen(
-                    onResult = { text ->
-                        handleNumberChoice(text)
-                    }
-                )
+                listenForInput{ text ->
+                    handleNumberChoice(text)
+                }
             }
 
             return
@@ -126,12 +122,10 @@ class ContactCommands(
         if (contacts.size > 1) {
             val names = contacts.keys.joinToString(", ")
 
-            ttsManager.speak("Found multiple contacts: $names. Whom to call boss?") {
-                sttManager.listen(
-                    onResult = { text ->
-                        handleContactChoice(text)
-                    }
-                )
+            ttsManager.speak("Found multiple contacts: $names. Whom to call?") {
+                listenForInput{ text ->
+                    handleContactChoice(text)
+                }
             }
         }
     }
@@ -196,11 +190,9 @@ class ContactCommands(
         }
 
         ttsManager.speak("I found $latestName ending with ${speakableDigits(latestNumber!!)}. Would you like me to call?") {
-            sttManager.listen(
-                onResult = { text ->
-                    placeCall(text, contacts.first {it.number == latestNumber && it.name == latestName}, 0)
-                }
-            )
+            listenForInput{ text ->
+                placeCall(text, contacts.first {it.number == latestNumber && it.name == latestName}, 0)
+            }
         }
     }
 
@@ -236,11 +228,9 @@ class ContactCommands(
 
             if (contact.size == 1) {
                 ttsManager.speak("I found $name. Would you like me to call?") {
-                    sttManager.listen(
-                        onResult = { text ->
-                            placeCall(text, contact.first(), 0)
-                        }
-                    )
+                    listenForInput{ text ->
+                        placeCall(text, contact.first(), 0)
+                    }
                 }
             } else {
                 val endings = contact.joinToString(", ") {
@@ -248,11 +238,9 @@ class ContactCommands(
                 }
 
                 ttsManager.speak("Boss there are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
-                    sttManager.listen(
-                        onResult = { text ->
-                            handleNumberChoice(text)
-                        }
-                    )
+                    listenForInput{ text ->
+                        handleNumberChoice(text)
+                    }
                 }
             }
 
@@ -262,12 +250,10 @@ class ContactCommands(
         if (matches.size > 1) {
             val names = matches.keys.joinToString(", ")
 
-            ttsManager.speak("Found multiple contacts: $names. Whom to call boss?") {
-                sttManager.listen(
-                    onResult = { text ->
-                        handleContactChoice(text)
-                    }
-                )
+            ttsManager.speak("Found multiple contacts: $names. Whom to call?") {
+                listenForInput{ text ->
+                    handleContactChoice(text)
+                }
             }
 
             return
@@ -388,11 +374,9 @@ class ContactCommands(
             else -> {
                 if (retryCount == 0) {
                     ttsManager.speak("Please say yes or no.") {
-                        sttManager.listen(
-                            onResult = { text ->
-                                placeCall(text, contact, 1)
-                            }
-                        )
+                        listenForInput{ text ->
+                            placeCall(text, contact, 1)
+                        }
                     }
                 } else {
                     ttsManager.speak("Can't understand boss, try again.") {
@@ -444,5 +428,18 @@ class ContactCommands(
         }
 
         return dp[a.length][b.length]
+    }
+
+    private fun listenForInput(
+        onResult: (String) -> Unit
+    ) {
+        sttManager.listen(
+            onResult = onResult,
+            onError = {
+                ttsManager.speak("No input boss.") {
+                    onFinished()
+                }
+            }
+        )
     }
 }

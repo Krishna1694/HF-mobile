@@ -52,6 +52,9 @@ class MainActivity : Activity() {
                 sttManager.listen(
                     onResult = { text ->
                         commandEngine.handle(text)
+                    },
+                    onError = {
+                        ttsManager.speak("No input boss.")
                     }
                 )
             }
