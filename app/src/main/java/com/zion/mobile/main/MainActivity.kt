@@ -11,7 +11,7 @@ import com.zion.mobile.core.PermissionManager
 class MainActivity : Activity() {
 
     private lateinit var resultText: TextView
-    
+
     private lateinit var speechManager: SpeechManager
     private lateinit var commandEngine: MainCommandEngine
     private lateinit var permissionManager: PermissionManager
@@ -20,12 +20,13 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         permissionManager = PermissionManager(this)
+
         if (!permissionManager.hasAllPermissions()) {
             showPermissionExplanation()
             return
         }
-        initializeApp()
 
+        initializeApp()
     }
 
     private fun initializeApp() {
@@ -43,8 +44,9 @@ class MainActivity : Activity() {
 
         val button = Button(this).apply {
             text = "🎤 Speak"
+
             setOnClickListener {
-                speechManager?.listen { text ->
+                speechManager.listen { text ->
                     commandEngine.handle(text)
                 }
             }
@@ -66,7 +68,8 @@ class MainActivity : Activity() {
             .setMessage(
                 "Zion needs microphone access for voice commands.\n\n" +
                 "Contacts and call history access are used for contact and recent-call commands.\n\n" +
-                "Phone permission is used when Zion needs to make a call."
+                "Phone permission is used when Zion needs to make a call.\n\n" +
+                "Note: If app auto closes after continue, kindly go to setting and allow permissions."
             )
             .setPositiveButton("Continue") { _, _ ->
                 permissionManager.requestMissingPermissions()
@@ -88,16 +91,21 @@ class MainActivity : Activity() {
             grantResults
         )
 
-        if (requestCode == PermissionManager.REQUEST_CODE &&
-            permissionManager.hasAllPermissions()
-        ) {
-            initializeApp()
+        if (requestCode == PermissionManager.REQUEST_CODE) {
+
+            if (permissionManager.hasAllPermissions()) {
+                initializeApp()
+            } else {
+                finish()
+            }
         }
     }
 
-
     override fun onDestroy() {
-            speechManager?.shutdown()
-            super.onDestroy()
+        if (::speechManager.isInitialized) {
+            speechManager.shutdown()
         }
+
+        super.onDestroy()
+    }
 }
