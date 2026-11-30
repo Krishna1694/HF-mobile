@@ -14,7 +14,8 @@ class ContactCommands(
     private val sttManager: STTManager,
     private val ttsManager: TTSManager,
     private val contactData: ContactData,
-    private val onFinished: () -> Unit
+    private val onFinished: () -> Unit,
+    private val onStatus: (String) -> Unit
 ) {
 
     private val allContacts = contactData.loadContacts()
@@ -433,9 +434,15 @@ class ContactCommands(
     private fun listenForInput(
         onResult: (String) -> Unit
     ) {
+        onStatus("Listening...")
+
         sttManager.listen(
-            onResult = onResult,
+            onResult = { text ->
+                onStatus(text)
+                onResult(text)
+            },
             onError = {
+                onStatus("No input boss.")
                 ttsManager.speak("No input boss.") {
                     onFinished()
                 }

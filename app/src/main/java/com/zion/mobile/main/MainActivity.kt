@@ -37,20 +37,30 @@ class MainActivity : Activity() {
         sttManager = STTManager(this)
         ttsManager = TTSManager(this)
 
-        commandEngine = MainCommandEngine(this, sttManager, ttsManager)
-        commandEngine.initialize()
-
         resultText = TextView(this).apply {
-            text = "Tap the button and speak"
+            text = "Tap to speak..."
             textSize = 24f
         }
+
+        commandEngine = MainCommandEngine(
+            this,
+            sttManager,
+            ttsManager
+        ) { status ->
+            resultText.text = status
+        }
+
+        commandEngine.initialize()
 
         val button = Button(this).apply {
             text = "🎤 Speak"
 
             setOnClickListener {
+                resultText.text = "Listening..."
+
                 sttManager.listen(
                     onResult = { text ->
+                        resultText.text = text
                         commandEngine.handle(text)
                     },
                     onError = {

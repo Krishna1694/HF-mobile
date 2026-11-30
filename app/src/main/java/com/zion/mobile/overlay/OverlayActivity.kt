@@ -36,11 +36,6 @@ class OverlayActivity : Activity() {
         sttManager = STTManager(this)
         ttsManager = TTSManager(this)
 
-        commandEngine = OverlayCommandEngine(this, sttManager, ttsManager){
-            finish()
-        }
-        commandEngine.initialize()
-
         val text = TextView(this).apply {
             text = "Zion\nListening..."
             textSize = 22f
@@ -49,12 +44,25 @@ class OverlayActivity : Activity() {
             setBackgroundColor(Color.BLACK)
         }
 
+        commandEngine = OverlayCommandEngine(
+            this,
+            sttManager,
+            ttsManager,
+            { finish() },
+            { status ->
+                text.text = status
+            }
+        )
+
+        commandEngine.initialize()
+
         setContentView(text)
 
         window.setGravity(Gravity.BOTTOM)
 
         sttManager.listen(
             onResult = { input ->
+                text.text = input
                 commandEngine.handle(input)
             },
             onError = {

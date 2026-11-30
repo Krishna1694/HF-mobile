@@ -13,7 +13,8 @@ import com.zion.mobile.commands.ContactCommands
 class MainCommandEngine(
     private val context: Context,
     private val sttManager: STTManager,
-    private val ttsManager: TTSManager
+    private val ttsManager: TTSManager,
+    private val onStatus: (String) -> Unit
 ) {
     
     private val appdata = AppData(context)
@@ -38,8 +39,10 @@ class MainCommandEngine(
             context,
             sttManager,
             ttsManager,
-            contactdata
-        ){}
+            contactdata,
+            {},
+            onStatus
+        )
     }
 
     fun handle(text: String) {
@@ -73,9 +76,15 @@ class MainCommandEngine(
     private fun listenForInput(
         onResult: (String) -> Unit
     ) {
+        onStatus("Listening...")
+
         sttManager.listen(
-            onResult = onResult,
+            onResult = { text ->
+                onStatus(text)
+                onResult(text)
+            },
             onError = {
+                onStatus("No input boss.")
                 ttsManager.speak("No input boss.")
             }
         )

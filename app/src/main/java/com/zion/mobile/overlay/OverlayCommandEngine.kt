@@ -14,7 +14,8 @@ class OverlayCommandEngine(
     private val context: Context,
     private val sttManager: STTManager,
     private val ttsManager: TTSManager,
-    private val onFinished: () -> Unit
+    private val onFinished: () -> Unit,
+    private val onStatus: (String) -> Unit
 ) {
     
     private val appdata = AppData(context)
@@ -33,14 +34,15 @@ class OverlayCommandEngine(
         appCommands = AppCommands(
             context,
             ttsManager,
-            installedApps,
+            installedApps
         )
         contactCommands = ContactCommands(
             context,
             sttManager,
             ttsManager,
             contactdata,
-            onFinished
+            onFinished,
+            onStatus
         )
     }
 
@@ -81,9 +83,15 @@ class OverlayCommandEngine(
     private fun listenForInput(
         onResult: (String) -> Unit
     ) {
+        onStatus("Listening...")
+
         sttManager.listen(
-            onResult = onResult,
+            onResult = { text ->
+                onStatus(text)
+                onResult(text)
+            },
             onError = {
+                onStatus("No input boss.")
                 ttsManager.speak("No input boss.") {
                     onFinished()
                 }
