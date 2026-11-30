@@ -19,12 +19,7 @@ class OverlayActivity : Activity() {
 
         permissionManager = PermissionManager(this)
         if (!permissionManager.hasAllPermissions()) {
-            speechManager = SpeechManager(this)
-
-            speechManager.initialize()
-            speechManager.speak("Permissions are required boss.") {
-                closeOverlay()
-            }
+            closeOverlay()
             return
         }
 
