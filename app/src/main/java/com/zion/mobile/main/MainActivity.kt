@@ -21,7 +21,7 @@ class MainActivity : Activity() {
 
         permissionManager = PermissionManager(this)
         if (!permissionManager.hasAllPermissions()) {
-            permissionManager.requestMissingPermissions()
+            showPermissionExplanation()
             return
         }
         initializeApp()
@@ -58,6 +58,23 @@ class MainActivity : Activity() {
         }
 
         setContentView(layout)
+    }
+
+    private fun showPermissionExplanation() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Zion needs permissions")
+            .setMessage(
+                "Zion needs microphone access for voice commands.\n\n" +
+                "Contacts and call history access are used for contact and recent-call commands.\n\n" +
+                "Phone permission is used when Zion needs to make a call."
+            )
+            .setPositiveButton("Continue") { _, _ ->
+                permissionManager.requestMissingPermissions()
+            }
+            .setNegativeButton("Not now") { _, _ ->
+                finish()
+            }
+            .show()
     }
 
     override fun onRequestPermissionsResult(

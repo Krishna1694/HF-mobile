@@ -20,6 +20,18 @@ class ContactCommands(
     private var pendingContacts: Map<String, List<ContactMatch>> = emptyMap()
 
     fun callContact(target: String?, recent: Boolean = false) {
+        if (
+            context.checkSelfPermission(android.Manifest.permission.READ_CONTACTS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED ||
+            context.checkSelfPermission(android.Manifest.permission.CALL_PHONE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            speechManager.speak("I don't have permission to access contacts or make calls, boss.") {
+                onFinished()
+            }
+            return
+        }
+
         val matches = allContacts
 
         val normalizedTarget = normalizeText(target ?: "")
@@ -117,6 +129,16 @@ class ContactCommands(
     }
 
     private fun recentCalls(contacts: List<ContactMatch>) {
+        if (
+            context.checkSelfPermission(android.Manifest.permission.READ_CONTACTS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            speechManager.speak("I don't have permission to access contacts or recent calls, boss.") {
+                onFinished()
+            }
+            return
+        }
+
         if (contacts.isEmpty()) {
             speechManager.speak("I couldn't find any recent call for that contact."){
                 onFinished()
