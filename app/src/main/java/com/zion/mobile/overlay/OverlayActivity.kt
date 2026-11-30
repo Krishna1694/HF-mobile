@@ -5,12 +5,15 @@ import android.app.Activity
 import android.view.Gravity
 import android.graphics.Color
 import android.widget.TextView
-import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.speechmanager.STTManager
+import com.zion.mobile.core.speechmanager.TTSManager
+
 import com.zion.mobile.core.PermissionManager
 
 class OverlayActivity : Activity() {
 
-    private lateinit var speechManager: SpeechManager
+    private lateinit var sttManager: STTManager
+    private lateinit var ttsManager: TTSManager
     private lateinit var commandEngine: OverlayCommandEngine
     private lateinit var permissionManager: PermissionManager
 
@@ -19,20 +22,21 @@ class OverlayActivity : Activity() {
 
         permissionManager = PermissionManager(this)
         if (!permissionManager.hasAllPermissions()) {
-            closeOverlay()
+            ttsManager = TTSManager(this)
+
+            android.os.Handler(mainLooper).postDelayed({
+                ttsManager.speak("No permissions boss.") {
+                    closeOverlay()
+                }
+            }, 300)
+                
             return
         }
 
-        speechManager = SpeechManager(this)
-        speechManager.initialize()
+        sttManager = STTManager(this)
+        ttsManager = TTSManager(this)
 
-        speechManager.setSpeechErrorCallback {
-            speechManager.speak("No input boss.") {
-                    closeOverlay()
-                }
-        }
-
-        commandEngine = OverlayCommandEngine(this, speechManager){
+        commandEngine = OverlayCommandEngine(this, sttManager, ttsManager){
             finish()
         }
         commandEngine.initialize()
@@ -49,9 +53,15 @@ class OverlayActivity : Activity() {
 
         window.setGravity(Gravity.BOTTOM)
 
-        speechManager.listen { input ->
-            commandEngine.handle(input)
-        }
+        sttManager.listen(
+            onResult = { input ->
+                commandEngine.handle(input)
+            },
+            onError = {
+                ttsManager.speak("No input boss.")
+                closeOverlay()
+            }
+        )
     }
 
     private fun closeOverlay() {
@@ -59,8 +69,12 @@ class OverlayActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::speechManager.isInitialized) {
-            speechManager.shutdown()
+        if (::sttManager.isInitialized) {
+            sttManager.destroy()
+        }
+
+        if (::ttsManager.isInitialized) {
+            ttsManager.destroy()
         }
 
         super.onDestroy()

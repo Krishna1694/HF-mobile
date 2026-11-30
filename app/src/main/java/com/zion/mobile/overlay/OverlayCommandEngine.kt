@@ -3,7 +3,8 @@ package com.zion.mobile.overlay
 import android.content.Context
 import com.zion.mobile.core.AppData
 import com.zion.mobile.core.ContactData
-import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.speechmanager.TTSManager
+import com.zion.mobile.core.speechmanager.STTManager
 import com.zion.mobile.commands.AppCommands
 import com.zion.mobile.commands.CommandParser
 import com.zion.mobile.commands.CommandIntent
@@ -11,7 +12,8 @@ import com.zion.mobile.commands.ContactCommands
 
 class OverlayCommandEngine(
     private val context: Context,
-    private val speechManager: SpeechManager,
+    private val sttManager: STTManager,
+    private val ttsManager: TTSManager,
     private val onFinished: () -> Unit
 ) {
     
@@ -30,12 +32,13 @@ class OverlayCommandEngine(
         parser = CommandParser(installedApps)
         appCommands = AppCommands(
             context,
-            speechManager,
+            ttsManager,
             installedApps,
         )
         contactCommands = ContactCommands(
             context,
-            speechManager,
+            sttManager,
+            ttsManager,
             contactdata,
             onFinished
         )
@@ -70,7 +73,7 @@ class OverlayCommandEngine(
     }
 
     private fun speakAndFinish(text: String) {
-        speechManager.speak(text) {
+        ttsManager.speak(text) {
             onFinished()
         }
     }

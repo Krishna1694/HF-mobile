@@ -5,14 +5,17 @@ import android.app.Activity
 import android.widget.Button
 import android.widget.TextView
 import android.widget.LinearLayout
-import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.speechmanager.STTManager
+import com.zion.mobile.core.speechmanager.TTSManager
+
 import com.zion.mobile.core.PermissionManager
 
 class MainActivity : Activity() {
 
     private lateinit var resultText: TextView
 
-    private lateinit var speechManager: SpeechManager
+    private lateinit var sttManager: STTManager
+    private lateinit var ttsManager: TTSManager
     private lateinit var commandEngine: MainCommandEngine
     private lateinit var permissionManager: PermissionManager
 
@@ -31,10 +34,10 @@ class MainActivity : Activity() {
 
     private fun initializeApp() {
 
-        speechManager = SpeechManager(this)
-        speechManager.initialize()
+        sttManager = STTManager(this)
+        ttsManager = TTSManager(this)
 
-        commandEngine = MainCommandEngine(this, speechManager)
+        commandEngine = MainCommandEngine(this, sttManager, ttsManager)
         commandEngine.initialize()
 
         resultText = TextView(this).apply {
@@ -46,9 +49,11 @@ class MainActivity : Activity() {
             text = "🎤 Speak"
 
             setOnClickListener {
-                speechManager.listen { text ->
-                    commandEngine.handle(text)
-                }
+                sttManager.listen(
+                    onResult = { text ->
+                        commandEngine.handle(text)
+                    }
+                )
             }
         }
 
@@ -102,8 +107,12 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::speechManager.isInitialized) {
-            speechManager.shutdown()
+        if (::sttManager.isInitialized) {
+            sttManager.destroy()
+        }
+
+        if (::ttsManager.isInitialized) {
+            ttsManager.destroy()
         }
 
         super.onDestroy()

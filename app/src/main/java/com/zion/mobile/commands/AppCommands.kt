@@ -1,11 +1,11 @@
 package com.zion.mobile.commands
 
 import android.content.Context
-import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.speechmanager.TTSManager
 
 class AppCommands(
     private val context: Context,
-    private val speech: SpeechManager,
+    private val speech: TTSManager,
     private val installedApps: Map<String, String>
 ) {
 

@@ -6,11 +6,13 @@ import android.content.Context
 import android.provider.CallLog
 import com.zion.mobile.core.ContactData
 import android.content.pm.PackageManager
-import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.speechmanager.STTManager
+import com.zion.mobile.core.speechmanager.TTSManager
 
 class ContactCommands(
     private val context: Context,
-    private val speechManager: SpeechManager,
+    private val sttManager: STTManager,
+    private val ttsManager: TTSManager,
     private val contactData: ContactData,
     private val onFinished: () -> Unit
 ) {
@@ -26,7 +28,7 @@ class ContactCommands(
             context.checkSelfPermission(android.Manifest.permission.CALL_PHONE)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            speechManager.speak("I don't have permission to access contacts or make calls, boss.") {
+            ttsManager.speak("I don't have permission to access contacts or make calls, boss.") {
                 onFinished()
             }
             return
@@ -80,7 +82,7 @@ class ContactCommands(
         pendingContacts = contacts
 
         if (contacts.isEmpty()) {
-            speechManager.speak("I couldn't find that contact."){
+            ttsManager.speak("I couldn't find that contact."){
                 onFinished()
             }
             return
@@ -96,10 +98,12 @@ class ContactCommands(
             val name = contact.first().name
 
             if (contact.size == 1) {
-                speechManager.speak("I found $name. Would you like me to call?") {
-                    speechManager.listen { text ->
-                        placeCall(text, contact.first(), 0)
-                    }
+                ttsManager.speak("I found $name. Would you like me to call?") {
+                    sttManager.listen(
+                        onResult = { text ->
+                            placeCall(text, contact.first(), 0)
+                        }
+                    )
                 }
                 return
             }
@@ -108,10 +112,12 @@ class ContactCommands(
                 speakableDigits(it.number)
             }
 
-            speechManager.speak("There are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
-                speechManager.listen { text ->
-                    handleNumberChoice(text)
-                }
+            ttsManager.speak("There are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
+                sttManager.listen(
+                    onResult = { text ->
+                        handleNumberChoice(text)
+                    }
+                )
             }
 
             return
@@ -120,10 +126,12 @@ class ContactCommands(
         if (contacts.size > 1) {
             val names = contacts.keys.joinToString(", ")
 
-            speechManager.speak("Found multiple contacts: $names. Whom to call?") {
-                speechManager.listen { text ->
-                    handleContactChoice(text)
-                }
+            ttsManager.speak("Found multiple contacts: $names. Whom to call?") {
+                sttManager.listen(
+                    onResult = { text ->
+                        handleContactChoice(text)
+                    }
+                )
             }
         }
     }
@@ -133,14 +141,14 @@ class ContactCommands(
             context.checkSelfPermission(android.Manifest.permission.READ_CONTACTS)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            speechManager.speak("I don't have permission to access contacts or recent calls, boss.") {
+            ttsManager.speak("I don't have permission to access contacts or recent calls, boss.") {
                 onFinished()
             }
             return
         }
 
         if (contacts.isEmpty()) {
-            speechManager.speak("I couldn't find any recent call for that contact."){
+            ttsManager.speak("I couldn't find any recent call for that contact."){
                 onFinished()
             }
             return
@@ -181,16 +189,18 @@ class ContactCommands(
         }
 
         if (latestNumber == null) {
-            speechManager.speak("I couldn't find a recent call for that name."){
+            ttsManager.speak("I couldn't find a recent call for that name."){
                 onFinished()
             }
             return
         }
 
-        speechManager.speak("I found $latestName ending with ${speakableDigits(latestNumber!!)}. Would you like me to call?") {
-            speechManager.listen { text ->
-                placeCall(text, contacts.first {it.number == latestNumber && it.name == latestName}, 0)
-            }
+        ttsManager.speak("I found $latestName ending with ${speakableDigits(latestNumber!!)}. Would you like me to call?") {
+            sttManager.listen(
+                onResult = { text ->
+                    placeCall(text, contacts.first {it.number == latestNumber && it.name == latestName}, 0)
+                }
+            )
         }
     }
 
@@ -225,20 +235,24 @@ class ContactCommands(
             val name = matches.keys.first()
 
             if (contact.size == 1) {
-                speechManager.speak("I found $name. Would you like me to call?") {
-                    speechManager.listen { text ->
-                        placeCall(text, contact.first(), 0)
-                    }
+                ttsManager.speak("I found $name. Would you like me to call?") {
+                    sttManager.listen(
+                        onResult = { text ->
+                            placeCall(text, contact.first(), 0)
+                        }
+                    )
                 }
             } else {
                 val endings = contact.joinToString(", ") {
                     speakableDigits(it.number)
                 }
 
-                speechManager.speak("There are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
-                    speechManager.listen { text ->
-                        handleNumberChoice(text)
-                    }
+                ttsManager.speak("There are ${contact.size} numbers for $name ending with $endings. Which one would you like to call?") {
+                    sttManager.listen(
+                        onResult = { text ->
+                            handleNumberChoice(text)
+                        }
+                    )
                 }
             }
 
@@ -248,16 +262,18 @@ class ContactCommands(
         if (matches.size > 1) {
             val names = matches.keys.joinToString(", ")
 
-            speechManager.speak("Found multiple contacts: $names. Whom to call?") {
-                speechManager.listen { text ->
-                    handleContactChoice(text)
-                }
+            ttsManager.speak("Found multiple contacts: $names. Whom to call?") {
+                sttManager.listen(
+                    onResult = { text ->
+                        handleContactChoice(text)
+                    }
+                )
             }
 
             return
         }
 
-        speechManager.speak("Couldn't find that contact. Please try again."){
+        ttsManager.speak("Couldn't find that contact. Please try again."){
             onFinished()
         }
     }
@@ -268,7 +284,7 @@ class ContactCommands(
         val contact = pendingContacts.values.firstOrNull()
 
         if (contact == null) {
-            speechManager.speak("I couldn't find those numbers."){
+            ttsManager.speak("I couldn't find those numbers."){
                 onFinished()
             }
             return
@@ -293,7 +309,7 @@ class ContactCommands(
         if (index >= 0 && index < contact.size) {
             val selected = contact[index]
 
-            speechManager.speak("Calling the number ending in ${speakableDigits(selected.number)}.") {
+            ttsManager.speak("Calling the number ending in ${speakableDigits(selected.number)}.") {
                 placeCall("yes", selected, 0)
             }
 
@@ -312,7 +328,7 @@ class ContactCommands(
         if (matches.size == 1) {
             val selected = matches.first()
 
-            speechManager.speak("Calling the number ending in ${speakableDigits(selected.number)}.") {
+            ttsManager.speak("Calling the number ending in ${speakableDigits(selected.number)}.") {
                 placeCall("yes", selected, 0)
             }
 
@@ -320,13 +336,13 @@ class ContactCommands(
         }
 
         if (matches.size > 1) {
-            speechManager.speak("Found more than one number matching that. Please try again."){
+            ttsManager.speak("Found more than one number matching that. Please try again."){
                 onFinished()
             }
             return
         }
 
-        speechManager.speak("I couldn't identify that number. Please try again."){
+        ttsManager.speak("I couldn't identify that number. Please try again."){
             onFinished()
         }
     }
@@ -356,7 +372,7 @@ class ContactCommands(
                     context.startActivity(intent)
                     onFinished()
                 } else {
-                    speechManager.speak("I don't have permission to make calls."){
+                    ttsManager.speak("I don't have permission to make calls."){
                         onFinished()
                     }
                 }
@@ -364,20 +380,22 @@ class ContactCommands(
 
             input.contains("no") ||
             input.contains("cancel") -> {
-                speechManager.speak("Okay, call cancelled."){
+                ttsManager.speak("Okay, call cancelled."){
                     onFinished()
                 }
             }
 
             else -> {
                 if (retryCount == 0) {
-                    speechManager.speak("Please say yes or no.") {
-                        speechManager.listen { text ->
-                            placeCall(text, contact, 1)
-                        }
+                    ttsManager.speak("Please say yes or no.") {
+                        sttManager.listen(
+                            onResult = { text ->
+                                placeCall(text, contact, 1)
+                            }
+                        )
                     }
                 } else {
-                    speechManager.speak("Can't understand, try again.") {
+                    ttsManager.speak("Can't understand, try again.") {
                         onFinished()
                     }
                 }

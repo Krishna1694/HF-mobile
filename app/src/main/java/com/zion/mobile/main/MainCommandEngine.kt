@@ -3,7 +3,8 @@ package com.zion.mobile.main
 import android.content.Context
 import com.zion.mobile.core.AppData
 import com.zion.mobile.core.ContactData
-import com.zion.mobile.core.SpeechManager
+import com.zion.mobile.core.speechmanager.TTSManager
+import com.zion.mobile.core.speechmanager.STTManager
 import com.zion.mobile.commands.AppCommands
 import com.zion.mobile.commands.CommandParser
 import com.zion.mobile.commands.CommandIntent
@@ -11,7 +12,8 @@ import com.zion.mobile.commands.ContactCommands
 
 class MainCommandEngine(
     private val context: Context,
-    private val speechManager: SpeechManager
+    private val sttManager: STTManager,
+    private val ttsManager: TTSManager
 ) {
     
     private val appdata = AppData(context)
@@ -29,12 +31,13 @@ class MainCommandEngine(
         parser = CommandParser(installedApps)
         appCommands = AppCommands(
             context,
-            speechManager,
+            ttsManager,
             installedApps
         )
         contactCommands = ContactCommands(
             context,
-            speechManager,
+            sttManager,
+            ttsManager,
             contactdata
         ){}
     }
@@ -44,14 +47,14 @@ class MainCommandEngine(
 
         when (command.intent) {
             CommandIntent.GREETING ->
-                speechManager.speak("Hello.")
+                ttsManager.speak("Hello.")
 
             CommandIntent.GET_NAME ->
-                speechManager.speak("My name is Zion.")
+                ttsManager.speak("My name is Zion.")
 
             CommandIntent.REFRESH_APPS -> {
                 installedApps = appdata.loadInstalledApps()
-                speechManager.speak("Apps refreshed.")
+                ttsManager.speak("Apps refreshed.")
             }
 
             CommandIntent.OPEN_APP -> {
@@ -63,7 +66,7 @@ class MainCommandEngine(
             }
 
             CommandIntent.UNKNOWN ->
-                speechManager.speak("I don't understand that yet.")
+                ttsManager.speak("I don't understand that yet.")
         }
     }
 }
